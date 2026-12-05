@@ -1,0 +1,5 @@
+teamId,members,animalTypes,skills,equipment,status,maxIncidents
+T01,Alice;Bob,BIRD;MAMMAL,climbing;firstaid,ladder;carrier;net,AVAILABLE,2
+T02,Carol,REPTILE;MAMMAL,firstaid;handling,carrier;tongs,AVAILABLE,1
+T03,David;Eve,BIRD,climbing;ropework,ladder;rope;carrier,UNAVAILABLE,1
+T04,Frank,BIRD;REPTILE,climbing;handling,ladder;tongs;carrier,AVAILABLE,2
