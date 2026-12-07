@@ -7,6 +7,7 @@ import rescue.model.RescueTeam;
 import java.util.Arrays;
 import rescue.file.FileManager;
 import java.util.List;
+import rescue.service.IncidentManager;
 
 public class Test {
     public static void main(String[] args) {
@@ -62,6 +63,7 @@ public class Test {
         System.out.println("After 2 incidents: " + team);
         System.out.println("Has capacity now? " + team.hasCapacity());
 
+
     System.out.println("--- TESTING FILE MANAGER ---");
 
     // 1. Instantiate the FileManager
@@ -96,4 +98,44 @@ public class Test {
     } catch (Exception e) {
         System.out.println("FAIL: Could not save incident - " + e.getMessage());
     }
-}
+
+        System.out.println("--- TESTING FULL WORKFLOW ---");
+
+        IncidentManager manager = new IncidentManager();
+
+        // 1. Test FileManager (Loading teams)
+        System.out.println("\n1. Loading teams...");
+        manager.loadData("data/team.csv");
+
+        // 2. Test PriorityCalculator & FileManager (Reporting)
+        try {
+            System.out.println("\n2. Reporting an incident (Trapped Bird on Roof)...");
+            RescueIncident inc = manager.reportIncident(
+                    new Bird(), "trapped", "Roof", 1, true, "ladder", "077"
+            );
+            System.out.println("Incident ID: " + inc.getIncidentId());
+            System.out.println("Calculated Priority: " + inc.getPriority());
+
+            // 3. Test TeamMatcher (Finding a team)
+            System.out.println("\n3. Finding a team for this incident...");
+            List<RescueTeam> suitableTeams = manager.findTeamsFor(inc);
+
+            if (suitableTeams.isEmpty()) {
+                System.out.println("No teams found (Incident stays PENDING).");
+            } else {
+                for (RescueTeam t : suitableTeams) {
+                    System.out.println("Found suitable team: " + t.getTeamId());
+                }
+            }
+
+            // 4. Test Assigning the Team
+            if (!suitableTeams.isEmpty()) {
+                System.out.println("\n4. Assigning the team...");
+                manager.assignTeam(inc, suitableTeams.get(0));
+                System.out.println("Incident Status is now: " + inc.getStatus());
+            }
+
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
