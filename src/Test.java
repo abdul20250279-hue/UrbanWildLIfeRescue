@@ -5,6 +5,8 @@ import rescue.model.Reptile;
 import rescue.model.RescueIncident;
 import rescue.model.RescueTeam;
 import java.util.Arrays;
+import rescue.file.FileManager;
+import java.util.List;
 
 public class Test {
     public static void main(String[] args) {
@@ -59,4 +61,39 @@ public class Test {
         team.addIncident();
         System.out.println("After 2 incidents: " + team);
         System.out.println("Has capacity now? " + team.hasCapacity());
+
+    System.out.println("--- TESTING FILE MANAGER ---");
+
+    // 1. Instantiate the FileManager
+    FileManager fm = new FileManager();
+
+    // 2. Test Loading Team from the CSV
+    System.out.println("\n1. Loading teams from data/team.csv...");
+    List<RescueTeam> teams = fm.loadTeams("data/team.csv");
+
+    if (teams.isEmpty()) {
+        System.out.println("FAIL: No teams loaded. Check if the file is named 'team.csv' inside the data folder.");
+    } else {
+        System.out.println("PASS: Loaded " + teams.size() + " teams.");
+        for (RescueTeam t : teams) {
+            System.out.println("   -> " + t.getTeamId() + " | Status: " + t.getStatus());
+        }
     }
+
+    // 3. Test Saving a New Incident
+    System.out.println("\n2. Testing saving a new incident...");
+
+    // Create a test incident
+    RescueIncident newIncident = new RescueIncident(
+            new Bird(), "trapped", "Town Hall Roof", 1, true, "ladder", "0779998888"
+    );
+    newIncident.setPriority("CRITICAL");
+
+    // Try to save it
+    try {
+        fm.saveIncident("data/incidents.csv", newIncident);
+        System.out.println("Check your data/incidents.csv file to see the new row!");
+    } catch (Exception e) {
+        System.out.println("FAIL: Could not save incident - " + e.getMessage());
+    }
+}
