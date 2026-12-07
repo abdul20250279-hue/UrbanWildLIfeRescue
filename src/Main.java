@@ -16,7 +16,8 @@ public class Main {
             System.out.println("\n=== URBAN WILDLIFE RESCUE ===");
             System.out.println("1. Report a new incident");
             System.out.println("2. View all incidents");
-            System.out.println("3. Exit");
+            System.out.println("3. Match & Assign a Team");
+            System.out.println("4. Exit");
             System.out.print("Choose an option: ");
 
             String choice = scanner.nextLine();
@@ -29,6 +30,9 @@ public class Main {
                     viewIncidents(manager);
                     break;
                 case "3":
+                    matchAndAssignTeam(manager);
+                    break;
+                case "4":
                     running = false;
                     System.out.println("Goodbye!");
                     break;
@@ -92,6 +96,39 @@ public class Main {
         System.out.println("\n--- ALL INCIDENTS ---");
         for (RescueIncident inc : incidents) {
             System.out.println(inc.toString());
+        }
+    }
+
+    private static void matchAndAssignTeam(IncidentManager manager) {
+        List<RescueIncident> incidents = manager.getIncidents();
+        if (incidents.isEmpty()) {
+            System.out.println("No incidents to match.");
+            return;
+        }
+
+        // Match the most recently added incident
+        RescueIncident latest = incidents.get(incidents.size() - 1);
+        System.out.println("Matching team for Incident: " + latest.getIncidentId());
+
+        // Use TeamMatcher via the Manager
+        List<RescueTeam> teams = manager.findTeamsFor(latest);
+
+        if (teams.isEmpty()) {
+            System.out.println("No suitable teams available. Incident remains PENDING.");
+        } else {
+            System.out.println("Suitable teams found:");
+            for (int i = 0; i < teams.size(); i++) {
+                System.out.println(" " + (i + 1) + ". Team " + teams.get(i).getTeamId()
+                        + " (Load: " + teams.get(i).getCurrentLoad() + "/" + teams.get(i).getMaxIncidents() + ")");
+            }
+
+            // Automatically assign the best team (the first one in the sorted list)
+            RescueTeam bestTeam = teams.get(0);
+            try {
+                manager.assignTeam(latest, bestTeam);
+            } catch (Exception e) {
+                System.out.println("Could not assign team: " + e.getMessage());
+            }
         }
     }
 }
