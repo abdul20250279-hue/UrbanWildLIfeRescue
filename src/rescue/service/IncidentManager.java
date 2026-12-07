@@ -1,0 +1,66 @@
+package rescue.service;
+
+import rescue.file.FileManager;
+import rescue.model.*;
+import rescue.exception.InvalidIncident;
+import rescue.exception.TeamAssignment;
+import java.util.ArrayList;
+import java.util.List;
+
+public class IncidentManager {
+
+    private List<RescueIncident> incidents;
+    private List<RescueTeam> teams;
+    private PriorityCalculator calculator;
+    private TeamMatcher matcher;
+    private FileManager fileManager;
+
+    public IncidentManager() {
+        this.incidents = new ArrayList<>();
+        this.teams = new ArrayList<>();
+        this.calculator = new PriorityCalculator();
+        this.matcher = new TeamMatcher();
+        this.fileManager = new FileManager();
+    }
+
+    public void loadData(String teamFilePath) {
+        this.teams = fileManager.loadTeams(teamFilePath);
+        System.out.println("Loaded " + teams.size() + " teams.");
+    }
+
+    public RescueIncident reportIncident(Animal animal, String condition, String location,
+                                         int count, boolean danger, String special, String reporter)
+            throws InvalidIncident {
+        RescueIncident inc = new RescueIncident(animal, condition, location, count, danger, special, reporter);
+        String priority = calculator.calculate(inc);
+        inc.setPriority(priority);
+
+        incidents.add(inc);
+        fileManager.saveIncident("data/incidents.csv", inc);
+
+        return inc;
+    }
+
+    public void assignTeam(RescueIncident incident, RescueTeam team) throws TeamAssignment {
+        if (!team.hasCapacity()) {
+            throw new TeamAssignment("Team " + team.getTeamId() + " is not available.");
+        }
+
+        incident.assignTeam(team.getTeamId());
+        team.addIncident();
+
+        System.out.println("Successfully assigned " + team.getTeamId() + " to " + incident.getIncidentId());
+    }
+
+    public List<RescueTeam> findTeamsFor(RescueIncident incident) {
+        return matcher.findSuitableTeams(incident, teams);
+    }
+
+    public List<RescueIncident> getIncidents() {
+        return incidents;
+    }
+
+    public List<RescueTeam> getTeams() {
+        return teams;
+    }
+}
