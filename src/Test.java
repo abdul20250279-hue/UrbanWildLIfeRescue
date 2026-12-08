@@ -5,9 +5,11 @@ import rescue.model.Reptile;
 import rescue.model.RescueIncident;
 import rescue.model.RescueTeam;
 import java.util.Arrays;
+import java.util.ArrayList;
 import rescue.file.FileManager;
 import java.util.List;
 import rescue.service.IncidentManager;
+import rescue.service.ConcurrentProcessor;
 
 public class Test {
     public static void main(String[] args) {
@@ -30,12 +32,12 @@ public class Test {
         System.out.println("Animal: " + myIncident.getAnimal().getType());
         System.out.println("Location: " + myIncident.getLocation());
         System.out.println("Status: " + myIncident.getStatus());
-        System.out.println("Reptile Test: " + reptile.requiredSkill()); 
-    }
-}
+        System.out.println("Reptile Test: " + reptile.requiredSkill());
+
+
 //test the rescue team
-    public static void main(String[] args) {
         // Create a team that handles Birds, has climbing skill, max 2 incidents
+        System.out.println("--- TESTING RESCUE TEAM ---");
         RescueTeam team = new RescueTeam(
                 "T01",
                 Arrays.asList("Alice", "Bob"),      // members
@@ -64,40 +66,40 @@ public class Test {
         System.out.println("Has capacity now? " + team.hasCapacity());
 
 
-    System.out.println("--- TESTING FILE MANAGER ---");
+        System.out.println("--- TESTING FILE MANAGER ---");
 
-    // 1. Instantiate the FileManager
-    FileManager fm = new FileManager();
+        // 1. Instantiate the FileManager
+        FileManager fm = new FileManager();
 
-    // 2. Test Loading Team from the CSV
-    System.out.println("\n1. Loading teams from data/team.csv...");
-    List<RescueTeam> teams = fm.loadTeams("data/team.csv");
+        // 2. Test Loading Team from the CSV
+        System.out.println("\n1. Loading teams from data/team.csv...");
+        List<RescueTeam> teams = fm.loadTeams("data/team.csv");
 
-    if (teams.isEmpty()) {
-        System.out.println("FAIL: No teams loaded. Check if the file is named 'team.csv' inside the data folder.");
-    } else {
-        System.out.println("PASS: Loaded " + teams.size() + " teams.");
-        for (RescueTeam t : teams) {
-            System.out.println("   -> " + t.getTeamId() + " | Status: " + t.getStatus());
+        if (teams.isEmpty()) {
+            System.out.println("FAIL: No teams loaded. Check if the file is named 'team.csv' inside the data folder.");
+        } else {
+            System.out.println("PASS: Loaded " + teams.size() + " teams.");
+            for (RescueTeam t : teams) {
+                System.out.println("   -> " + t.getTeamId() + " | Status: " + t.getStatus());
+            }
         }
-    }
 
-    // 3. Test Saving a New Incident
-    System.out.println("\n2. Testing saving a new incident...");
+        // 3. Test Saving a New Incident
+        System.out.println("\n2. Testing saving a new incident...");
 
-    // Create a test incident
-    RescueIncident newIncident = new RescueIncident(
-            new Bird(), "trapped", "Town Hall Roof", 1, true, "ladder", "0779998888"
-    );
-    newIncident.setPriority("CRITICAL");
+        // Create a test incident
+        RescueIncident newIncident = new RescueIncident(
+                new Bird(), "trapped", "Town Hall Roof", 1, true, "ladder", "0779998888"
+        );
+        newIncident.setPriority("CRITICAL");
 
-    // Try to save it
-    try {
-        fm.saveIncident("data/incidents.csv", newIncident);
-        System.out.println("Check your data/incidents.csv file to see the new row!");
-    } catch (Exception e) {
-        System.out.println("FAIL: Could not save incident - " + e.getMessage());
-    }
+        // Try to save it
+        try {
+            fm.saveIncident("data/incidents.csv", newIncident);
+            System.out.println("Check your data/incidents.csv file to see the new row!");
+        } catch (Exception e) {
+            System.out.println("FAIL: Could not save incident - " + e.getMessage());
+        }
 
         System.out.println("--- TESTING FULL WORKFLOW ---");
 
@@ -138,4 +140,22 @@ public class Test {
         } catch (Exception e) {
             System.out.println("Error: " + e.getMessage());
         }
+
+        System.out.println("\n-----TESTING CONCURRENCY");
+// 1. Create a list of incidents to process
+        List<RescueIncident> batch = new ArrayList<>();
+        batch.add(new RescueIncident(new Bird(), "injured", "Roof", 1, true, "ladder", "077"));
+        batch.add(new RescueIncident(new Mammal(), "trapped", "Road", 1, false, "", "077"));
+        batch.add(new RescueIncident(new Reptile(), "displaced", "Garden", 1, false, "", "077"));
+        batch.add(new RescueIncident(new Bird(), "abandoned", "Tree", 2, false, "", "077"));
+
+// 2. Process them all concurrently
+        ConcurrentProcessor processor = new ConcurrentProcessor();
+        processor.processBatch(batch);
     }
+
+}
+
+
+
+
