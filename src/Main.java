@@ -17,8 +17,9 @@ public class Main {
             System.out.println("1. Report a new incident");
             System.out.println("2. View all incidents");
             System.out.println("3. Match & Assign a Team");
-            System.out.println("4. Generate Rescue Report");
-            System.out.println("5. Exit");
+            System.out.println("4. Mark incident as completed");
+            System.out.println("5. Generate Rescue Report");
+            System.out.println("6. Exit");
             System.out.print("Choose an option: ");
 
             String choice = scanner.nextLine();
@@ -33,10 +34,14 @@ public class Main {
                 case "3":
                     matchAndAssignTeam(scanner,manager);
                     break;
-                case "4;":
+                case"4":
+                    completeIncident(scanner,manager);
+                    break;
+
+                case "5":
                     manager.generateReport();
                     break;
-                case "5":
+                case "6":
                     running = false;
                     System.out.println("Goodbye!");
                     break;
@@ -166,5 +171,14 @@ public class Main {
             if (inc2.getPriority().equals(ranks[i])) rank2 = i;
         }
         return rank1 < rank2;
+    }
+    private static void completeIncident(Scanner scanner, IncidentManager manager) {
+        System.out.print("Enter Incident ID to mark as completed: ");
+        String id = scanner.nextLine();
+        try {
+            manager.completeIncident(id);
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
+        }
     }
 }

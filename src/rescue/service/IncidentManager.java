@@ -89,4 +89,16 @@ public class IncidentManager {
     public void generateReport() {
         fileManager.generateReport("data/rescue_report.txt", incidents);
     }
+    public void completeIncident(String incidentId) throws Exception {
+        for (RescueIncident inc : incidents) {
+            if (inc.getIncidentId().equals(incidentId)) {
+                inc.markCompleted();
+                // Save the updated list to file
+                fileManager.saveAllIncidents("data/incidents.csv", incidents);
+                System.out.println("Incident " + incidentId + " marked as COMPLETED.");
+                return;
+            }
+        }
+        System.out.println("Incident not found.");
+    }
 }
