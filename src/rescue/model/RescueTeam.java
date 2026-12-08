@@ -72,6 +72,10 @@ public class RescueTeam {
             status = ASSIGNED;
         }
     }
+    public void completeIncident() {
+        if (currentLoad > 0) currentLoad--;
+        if (status.equals(ASSIGNED) && currentLoad < maxIncidents) status = AVAILABLE;
+    }
 
     @Override
     public String toString() {

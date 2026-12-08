@@ -60,7 +60,7 @@ public class RescueIncident {
             throw new IllegalArgumentException("Reporter contact is required and must be at least 5 characters.");
         }
 
-        this.incidentId = "INC-" + UUID.randomUUID().toString().substring(0, 6);
+        this.incidentId = incidentId;
 
         this.animal             = animal;
         this.condition          = condition.toLowerCase();

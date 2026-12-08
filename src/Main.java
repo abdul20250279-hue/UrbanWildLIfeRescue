@@ -189,14 +189,11 @@ public class Main {
     //concurrend
     private static void runConcurrentBatch(IncidentManager manager) {
         System.out.println("\n--- RUNNING CONCURRENT BATCH PROCESSING ---");
-
-        // Create a batch of 3 dummy incidents to process
-        List<RescueIncident> batch = new java.util.ArrayList<>();
-        batch.add(new RescueIncident(new Bird(), "injured", "Roof", 1, true, "ladder", "077"));
-        batch.add(new RescueIncident(new Mammal(), "trapped", "Road", 1, false, "", "077"));
-        batch.add(new RescueIncident(new Reptile(), "displaced", "Garden", 1, false, "", "077"));
-
-        rescue.service.ConcurrentProcessor processor = new rescue.service.ConcurrentProcessor();
-        processor.processBatch(batch);
+        try {
+            // This processes the REAL incidents loaded in memory
+            manager.processPrioritiesConcurrently();
+        } catch (Exception e) {
+            System.out.println("Error during concurrent processing: " + e.getMessage());
+        }
     }
 }

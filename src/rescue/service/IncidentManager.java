@@ -93,13 +93,28 @@ public class IncidentManager {
     public void completeIncident(String incidentId) throws Exception {
         for (RescueIncident inc : incidents) {
             if (inc.getIncidentId().equals(incidentId)) {
+                if (!inc.getStatus().equals(RescueIncident.ASSIGNED)) {
+                    throw new Exception("Only ASSIGNED incidents can be completed.");
+                }
+
+                // Free up the team!
+                for (RescueTeam t : teams) {
+                    if (t.getTeamId().equals(inc.getAssignedTeamId())) {
+                        t.completeIncident();
+                    }
+                }
+
                 inc.markCompleted();
-                // Save the updated list to file
                 fileManager.saveAllIncidents("data/incidents.csv", incidents);
-                System.out.println("Incident " + incidentId + " marked as COMPLETED.");
+                System.out.println("Incident " + incidentId + " marked as COMPLETED. Team freed.");
                 return;
             }
         }
-        System.out.println("Incident not found.");
+        throw new Exception("Incident not found: " + incidentId);
+    }
+    public void processPrioritiesConcurrently() throws InvalidFile {
+        ConcurrentProcessor processor = new ConcurrentProcessor();
+        processor.processBatch(incidents);
+        fileManager.saveAllIncidents("data/incidents.csv", incidents);
     }
 }
