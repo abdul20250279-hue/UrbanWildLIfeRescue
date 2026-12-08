@@ -7,7 +7,7 @@ public class Main {
 
     public static void main(String[] args) {
         IncidentManager manager = new IncidentManager();
-        manager.loadData("data/team.csv");
+        manager.loadData("data/team.csv","data/incidents.csv");
 
         Scanner scanner = new Scanner(System.in);
         boolean running = true;

@@ -23,9 +23,10 @@ public class IncidentManager {
         this.fileManager = new FileManager();
     }
 
-    public void loadData(String teamFilePath) {
+    public void loadData(String teamFilePath, String incidentFilePath) {
         this.teams = fileManager.loadTeams(teamFilePath);
-        System.out.println("Loaded " + teams.size() + " teams.");
+        this.incidents = fileManager.loadIncidents(incidentFilePath);
+        System.out.println("Loaded " + teams.size() + " teams and " + incidents.size() + " incidents.");
     }
 
     public RescueIncident reportIncident(Animal animal, String condition, String location,
@@ -54,6 +55,12 @@ public class IncidentManager {
 
         incident.assignTeam(team.getTeamId());
         team.addIncident();
+        // Save the updated list to the file!
+        try {
+            fileManager.saveAllIncidents("data/incidents.csv", incidents);
+        } catch (Exception e) {
+            System.out.println("Warning: Could not save assignment to file.");
+        }
 
         System.out.println("Successfully assigned " + team.getTeamId() + " to " + incident.getIncidentId());
     }

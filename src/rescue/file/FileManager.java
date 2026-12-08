@@ -100,7 +100,7 @@ public class FileManager {
         if (value == null) return "\"\"";
         return "\"" + value.replace("\"", "\"\"") + "\"";
     }
-    // SAVE ALL INCIDENTS 
+    // SAVE ALL INCIDENTS
     public void saveAllIncidents(String filePath, List<RescueIncident> incidents) throws InvalidIncident {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
             writer.write("incidentId,animalType,condition,location,numberOfAnimals,immediateDanger,specialRequirement,reporterContact,priority,status,assignedTeam");
