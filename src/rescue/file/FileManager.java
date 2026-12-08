@@ -1,6 +1,6 @@
 package rescue.file;
 
-import rescue.exception.InvalidFile;
+import rescue.exception.InvalidFileException;
 import rescue.model.*;
 
 import java.io.*;
@@ -63,9 +63,12 @@ public class FileManager {
                 if (parts.length < 11) continue;
 
                 try {
-                    String animalType = parts[1].trim();
-                    Animal animal = animalType.equals("BIRD") ? new Bird() :
-                            animalType.equals("MAMMAL") ? new Mammal() : new Reptile();
+                    String animalType = parts[1].trim().toUpperCase();
+                    Animal animal;
+                    if (animalType.equals("BIRD")) animal = new Bird();
+                    else if (animalType.equals("MAMMAL")) animal = new Mammal();
+                    else if (animalType.equals("REPTILE")) animal = new Reptile();
+                    else throw new IllegalArgumentException("Unknown animal type");
 
                     RescueIncident inc = new RescueIncident(
                             parts[0].trim(),animal, unquote(parts[2]), unquote(parts[3]),
@@ -103,7 +106,7 @@ public class FileManager {
         return str;
     }
 
-    public void saveIncident(String filePath, RescueIncident inc) throws InvalidFile {
+    public void saveIncident(String filePath, RescueIncident inc) throws InvalidFileException {
         File file = new File(filePath);
 
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(file, true))) {
@@ -131,7 +134,7 @@ public class FileManager {
             writer.newLine();
 
         } catch (IOException e) {
-            throw new InvalidFile("Could not save incident: " + e.getMessage());
+            throw new InvalidFileException("Could not save incident: " + e.getMessage());
         }
     }
 
@@ -141,7 +144,7 @@ public class FileManager {
         return "\"" + value.replace("\"", "\"\"") + "\"";
     }
     // SAVE ALL INCIDENTS
-    public void saveAllIncidents(String filePath, List<RescueIncident> incidents) throws InvalidFile {
+    public void saveAllIncidents(String filePath, List<RescueIncident> incidents) throws InvalidFileException {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
             writer.write("incidentId,animalType,condition,location,numberOfAnimals,immediateDanger,specialRequirement,reporterContact,priority,status,assignedTeam");
             writer.newLine();
@@ -157,7 +160,7 @@ public class FileManager {
                 writer.newLine();
             }
         } catch (IOException e) {
-            throw new InvalidFile("Could not update incidents file: " + e.getMessage());
+            throw new InvalidFileException("Could not update incidents file: " + e.getMessage());
         }
     }
     // GENERATE REPORT
@@ -172,13 +175,12 @@ public class FileManager {
             int pendingCount = 0;
             int completedCount = 0;
 
-            writer.write("--- PENDING INCIDENTS ---");
+            writer.write("--- ASSIGNED INCIDENTS ---");
             writer.newLine();
             for (RescueIncident inc : incidents) {
-                if (inc.getStatus().equals(RescueIncident.PENDING)) {
+                if (inc.getStatus().equals(RescueIncident.ASSIGNED)) {
                     writer.write(inc.toString());
                     writer.newLine();
-                    pendingCount++;
                 }
             }
 

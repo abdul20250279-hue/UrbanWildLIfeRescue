@@ -1,9 +1,10 @@
 package rescue.service;
 
+import rescue.exception.InvalidIncidentException;
 import rescue.file.FileManager;
 import rescue.model.*;
-import rescue.exception.TeamAssignment;
-import rescue.exception.InvalidFile;
+import rescue.exception.TeamAssignmentException;
+import rescue.exception.InvalidFileException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -42,26 +43,33 @@ public class IncidentManager {
 
     public RescueIncident reportIncident(Animal animal, String condition, String location,
                                          int count, boolean danger, String special, String reporter)
-            throws InvalidFile {
-        RescueIncident inc = new RescueIncident(animal, condition, location, count, danger, special, reporter);
-        String priority = calculator.calculate(inc);
-        inc.setPriority(priority);
+            throws InvalidIncidentException, InvalidFileException {
+        RescueIncident inc;
+        try{
+            inc = new RescueIncident(animal, condition, location, count, danger, special, reporter);
+        }catch (IllegalArgumentException e) {
+            // Convert built-in exception to custom exception
+            throw new InvalidIncidentException(e.getMessage());
+        }
 
-        incidents.add(inc);
-        fileManager.saveIncident("data/incidents.csv", inc);
-
+        inc.setPriority(calculator.calculate(inc));
+        fileManager.saveIncident("data/incidents.csv", inc); // Save first
+        incidents.add(inc);                                   // Then add
         return inc;
     }
 
-    public void assignTeam(RescueIncident incident, RescueTeam team) throws TeamAssignment {
+    public void assignTeam(RescueIncident incident, RescueTeam team) throws TeamAssignmentException {
         if (!team.hasCapacity()) {
-            throw new TeamAssignment("Team " + team.getTeamId() + " is not available.");
+            throw new TeamAssignmentException("Team " + team.getTeamId() + " is not available.");
         }
         if (!team.hasSkill(incident.getAnimal().requiredSkill())) {
-            throw new TeamAssignment("Team " + team.getTeamId() + " lacks the required skill.");
+            throw new TeamAssignmentException("Team " + team.getTeamId() + " lacks the required skill.");
         }
         if (!team.hasEquipment(incident.getSpecialRequirement())) {
-            throw new TeamAssignment("Team " + team.getTeamId() + " lacks the required equipment.");
+            throw new TeamAssignmentException("Team " + team.getTeamId() + " lacks the required equipment.");
+        }
+        if (!incident.getStatus().equals(RescueIncident.PENDING)) {
+            throw new TeamAssignmentException("Incident is not pending. It is currently: " + incident.getStatus());
         }
 
         incident.assignTeam(team.getTeamId());
@@ -90,11 +98,11 @@ public class IncidentManager {
     public void generateReport() {
         fileManager.generateReport("data/rescue_report.txt", incidents);
     }
-    public void completeIncident(String incidentId) throws Exception {
+    public void completeIncident(String incidentId) throws InvalidIncidentException, InvalidFileException {
         for (RescueIncident inc : incidents) {
             if (inc.getIncidentId().equals(incidentId)) {
                 if (!inc.getStatus().equals(RescueIncident.ASSIGNED)) {
-                    throw new Exception("Only ASSIGNED incidents can be completed.");
+                    throw new InvalidIncidentException("Only ASSIGNED incidents can be completed.");
                 }
 
                 // Free up the team!
@@ -110,9 +118,9 @@ public class IncidentManager {
                 return;
             }
         }
-        throw new Exception("Incident not found: " + incidentId);
+        throw new InvalidIncidentException("Incident not found: " + incidentId);
     }
-    public void processPrioritiesConcurrently() throws InvalidFile {
+    public void processPrioritiesConcurrently() throws InvalidFileException {
         ConcurrentProcessor processor = new ConcurrentProcessor();
         processor.processBatch(incidents);
         fileManager.saveAllIncidents("data/incidents.csv", incidents);

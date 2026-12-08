@@ -67,8 +67,7 @@ public class Main {
             else if (type.equals("MAMMAL")) animal = new Mammal();
             else if (type.equals("REPTILE")) animal = new Reptile();
             else {
-                System.out.println("Invalid animal type.");
-                return;
+                throw new IllegalArgumentException("Invalid animal type."+ type);
             }
 
             System.out.print("Condition (injured/trapped/displaced/abandoned): ");
@@ -170,7 +169,7 @@ public class Main {
     // Helper to compare priority
     private static boolean isHigherPriority(RescueIncident inc1, RescueIncident inc2) {
         String[] ranks = {"CRITICAL", "HIGH", "MEDIUM", "LOW"};
-        int rank1 = 0, rank2 = 0;
+        int rank1 = 3, rank2 = 3;
         for (int i = 0; i < 4; i++) {
             if (inc1.getPriority().equals(ranks[i])) rank1 = i;
             if (inc2.getPriority().equals(ranks[i])) rank2 = i;
