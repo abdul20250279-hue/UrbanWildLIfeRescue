@@ -45,6 +45,12 @@ public class IncidentManager {
         if (!team.hasCapacity()) {
             throw new TeamAssignment("Team " + team.getTeamId() + " is not available.");
         }
+        if (!team.hasSkill(incident.getAnimal().requiredSkill())) {
+            throw new TeamAssignment("Team " + team.getTeamId() + " lacks the required skill.");
+        }
+        if (!team.hasEquipment(incident.getSpecialRequirement())) {
+            throw new TeamAssignment("Team " + team.getTeamId() + " lacks the required equipment.");
+        }
 
         incident.assignTeam(team.getTeamId());
         team.addIncident();
