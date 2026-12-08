@@ -30,7 +30,7 @@ public class Main {
                     viewIncidents(manager);
                     break;
                 case "3":
-                    matchAndAssignTeam(manager);
+                    matchAndAssignTeam(scanner,manager);
                     break;
                 case "4":
                     running = false;
@@ -99,36 +99,68 @@ public class Main {
         }
     }
 
-    private static void matchAndAssignTeam(IncidentManager manager) {
+    // --- METHOD 3 3: MATCH & ASSIGN TEAM (UPDATED) ---
+    private static void matchAndAssignTeam(Scanner scanner, IncidentManager manager) {
         List<RescueIncident> incidents = manager.getIncidents();
         if (incidents.isEmpty()) {
             System.out.println("No incidents to match.");
             return;
         }
 
-        // Match the most recently added incident
-        RescueIncident latest = incidents.get(incidents.size() - 1);
-        System.out.println("Matching team for Incident: " + latest.getIncidentId());
+        // 1. Find the highest priority PENDING incident
+        RescueIncident highestPriorityInc = null;
+        for (RescueIncident inc : incidents) {
+            if (inc.getStatus().equals(RescueIncident.PENDING)) {
+                if (highestPriorityInc == null || isHigherPriority(inc, highestPriorityInc)) {
+                    highestPriorityInc = inc;
+                }
+            }
+        }
 
-        // Use TeamMatcher via the Manager
-        List<RescueTeam> teams = manager.findTeamsFor(latest);
+        if (highestPriorityInc == null) {
+            System.out.println("No PENDING incidents available to assign.");
+            return;
+        }
+
+        System.out.println("Matching team for " + highestPriorityInc.getPriority()
+                + " Incident: " + highestPriorityInc.getIncidentId());
+
+        List<RescueTeam> teams = manager.findTeamsFor(highestPriorityInc);
 
         if (teams.isEmpty()) {
             System.out.println("No suitable teams available. Incident remains PENDING.");
         } else {
             System.out.println("Suitable teams found:");
             for (int i = 0; i < teams.size(); i++) {
-                System.out.println(" " + (i + 1) + ". Team " + teams.get(i).getTeamId()
-                        + " (Load: " + teams.get(i).getCurrentLoad() + "/" + teams.get(i).getMaxIncidents() + ")");
+                System.out.println(" " + (i + 1) + ". Team " + teams.get(i).getTeamId());
             }
 
-            // Automatically assign the best team (the first one in the sorted list)
-            RescueTeam bestTeam = teams.get(0);
+            // 2. Let the coordinator choose!
+            System.out.print("Select a team to assign (1-" + teams.size() + "): ");
             try {
-                manager.assignTeam(latest, bestTeam);
+                int choice = Integer.parseInt(scanner.nextLine());
+                if (choice >= 1 && choice <= teams.size()) {
+                    RescueTeam chosenTeam = teams.get(choice - 1);
+                    manager.assignTeam(highestPriorityInc, chosenTeam);
+                } else {
+                    System.out.println("Invalid choice. Assignment cancelled.");
+                }
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input. Assignment cancelled.");
             } catch (Exception e) {
                 System.out.println("Could not assign team: " + e.getMessage());
             }
         }
+    }
+
+    // Helper to compare priority
+    private static boolean isHigherPriority(RescueIncident inc1, RescueIncident inc2) {
+        String[] ranks = {"CRITICAL", "HIGH", "MEDIUM", "LOW"};
+        int rank1 = 0, rank2 = 0;
+        for (int i = 0; i < 4; i++) {
+            if (inc1.getPriority().equals(ranks[i])) rank1 = i;
+            if (inc2.getPriority().equals(ranks[i])) rank2 = i;
+        }
+        return rank1 < rank2;
     }
 }

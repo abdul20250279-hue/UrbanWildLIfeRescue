@@ -2,8 +2,8 @@ package rescue.service;
 
 import rescue.file.FileManager;
 import rescue.model.*;
-import rescue.exception.InvalidIncident;
-import rescue.exception.TeamAssignment;
+import rescue.Exception.InvalidIncident;
+import rescue.Exception.TeamAssignment;
 import java.util.ArrayList;
 import java.util.List;
 

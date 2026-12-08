@@ -1,7 +1,7 @@
 package rescue.file;
 
 import rescue.model.*;
-import rescue.exception.InvalidIncident;
+import rescue.Exception.InvalidIncident;
 import java.io.*;
 import java.util.*;
 

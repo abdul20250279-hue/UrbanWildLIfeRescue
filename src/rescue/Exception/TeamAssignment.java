@@ -1,4 +1,4 @@
-package rescue.exception;
+package rescue.Exception;
 
 public class TeamAssignment extends Exception {
     public TeamAssignment(String message) {
