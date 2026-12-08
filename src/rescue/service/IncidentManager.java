@@ -23,7 +23,7 @@ public class IncidentManager {
         this.fileManager = new FileManager();
     }
 
-    public void loadData(String teamFilePath, String incidentFilePath) {
+    public void loadData(String teamFilePath,String incidentFilePath) {
         this.teams = fileManager.loadTeams(teamFilePath);
         this.incidents = fileManager.loadIncidents(incidentFilePath);
         System.out.println("Loaded " + teams.size() + " teams and " + incidents.size() + " incidents.");

@@ -7,6 +7,45 @@ import java.util.*;
 
 public class FileManager {
 
+    // 1. LOAD TEAMS FROM CSV
+    public List<RescueTeam> loadTeams(String filePath) {
+        List<RescueTeam> teams = new ArrayList<>();
+        File file = new File(filePath);
+
+        if (!file.exists()) {
+            System.out.println("Warning: " + filePath + " not found.");
+            return teams;
+        }
+
+        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
+            String line = reader.readLine(); // Skip header
+
+            while ((line = reader.readLine()) != null) {
+                if (line.isBlank()) continue;
+                String[] parts = line.split(",", -1);
+                if (parts.length < 7) continue;
+
+                try {
+                    List<String> members = Arrays.asList(parts[1].split(";"));
+                    List<String> animals = Arrays.asList(parts[2].split(";"));
+                    List<String> skills  = Arrays.asList(parts[3].split(";"));
+                    List<String> equip   = Arrays.asList(parts[4].split(";"));
+
+                    RescueTeam team = new RescueTeam(
+                            parts[0].trim(), members, animals, skills, equip,
+                            parts[5].trim(), Integer.parseInt(parts[6].trim())
+                    );
+                    teams.add(team);
+                } catch (Exception e) {
+                    System.out.println("Skipping bad team row: " + line);
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("Error reading teams file: " + e.getMessage());
+        }
+        return teams;
+    }
+
     // LOAD INCIDENTS FROM CSV
     public List<RescueIncident> loadIncidents(String filePath) {
         List<RescueIncident> incidents = new ArrayList<>();

@@ -1,1 +1,3 @@
 incidentId,animalType,condition,location,numberOfAnimals,immediateDanger,specialRequirement,reporterContact,priority,status,assignedTeam
+INC-bd7e43,BIRD,"trapped","Town Hall Roof",1,true,"ladder","0779998888",CRITICAL,PENDING,
+INC-3ce5d8,BIRD,"trapped","Roof",1,true,"ladder","077",CRITICAL,ASSIGNED,T01

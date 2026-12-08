@@ -107,7 +107,7 @@ public class Test {
 
         // 1. Test FileManager (Loading teams)
         System.out.println("\n1. Loading teams...");
-        manager.loadData("data/team.csv");
+        manager.loadData("data/team.csv","data/incidents.csv");
 
         // 2. Test PriorityCalculator & FileManager (Reporting)
         try {
