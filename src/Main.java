@@ -19,7 +19,8 @@ public class Main {
             System.out.println("3. Match & Assign a Team");
             System.out.println("4. Mark incident as completed");
             System.out.println("5. Generate Rescue Report");
-            System.out.println("6. Exit");
+            System.out.println("6. Run Concurrent Batch process");
+            System.out.println("7. Exit");
             System.out.print("Choose an option: ");
 
             String choice = scanner.nextLine();
@@ -41,7 +42,11 @@ public class Main {
                 case "5":
                     manager.generateReport();
                     break;
-                case "6":
+                case"6":
+                    runConcurrentBatch(manager);
+                    break;
+
+                case "7":
                     running = false;
                     System.out.println("Goodbye!");
                     break;
@@ -180,5 +185,18 @@ public class Main {
         } catch (Exception e) {
             System.out.println("Error: " + e.getMessage());
         }
+    }
+    //concurrend
+    private static void runConcurrentBatch(IncidentManager manager) {
+        System.out.println("\n--- RUNNING CONCURRENT BATCH PROCESSING ---");
+
+        // Create a batch of 3 dummy incidents to process
+        List<RescueIncident> batch = new java.util.ArrayList<>();
+        batch.add(new RescueIncident(new Bird(), "injured", "Roof", 1, true, "ladder", "077"));
+        batch.add(new RescueIncident(new Mammal(), "trapped", "Road", 1, false, "", "077"));
+        batch.add(new RescueIncident(new Reptile(), "displaced", "Garden", 1, false, "", "077"));
+
+        rescue.service.ConcurrentProcessor processor = new rescue.service.ConcurrentProcessor();
+        processor.processBatch(batch);
     }
 }
