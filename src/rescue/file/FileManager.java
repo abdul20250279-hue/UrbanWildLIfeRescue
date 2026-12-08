@@ -7,43 +7,60 @@ import java.util.*;
 
 public class FileManager {
 
-    public List<RescueTeam> loadTeams(String filePath) {
-        List<RescueTeam> teams = new ArrayList<>();
+    // LOAD INCIDENTS FROM CSV
+    public List<RescueIncident> loadIncidents(String filePath) {
+        List<RescueIncident> incidents = new ArrayList<>();
         File file = new File(filePath);
-
-        if (!file.exists()) {
-            System.out.println("Warning: " + filePath + " not found.");
-            return teams;
-        }
+        if (!file.exists()) return incidents;
 
         try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
             String line = reader.readLine(); // Skip header
-
             while ((line = reader.readLine()) != null) {
                 if (line.isBlank()) continue;
-                String[] parts = line.split(",", -1);
-                if (parts.length < 7) continue;
+
+                // Simple quote aware split
+                String[] parts = line.split(",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)", -1);
+                if (parts.length < 11) continue;
 
                 try {
-                    List<String> members = Arrays.asList(parts[1].split(";"));
-                    List<String> animals = Arrays.asList(parts[2].split(";"));
-                    List<String> skills = Arrays.asList(parts[3].split(";"));
-                    List<String> equip = Arrays.asList(parts[4].split(";"));
+                    String animalType = parts[1].trim();
+                    Animal animal = animalType.equals("BIRD") ? new Bird() :
+                            animalType.equals("MAMMAL") ? new Mammal() : new Reptile();
 
-                    RescueTeam team = new RescueTeam(
-                            parts[0].trim(), members, animals, skills, equip,
-                            parts[5].trim(), Integer.parseInt(parts[6].trim())
+                    RescueIncident inc = new RescueIncident(
+                            animal, unquote(parts[2]), unquote(parts[3]),
+                            Integer.parseInt(parts[4].trim()), Boolean.parseBoolean(parts[5].trim()),
+                            unquote(parts[6]), unquote(parts[7])
                     );
-                    teams.add(team);
 
+                    inc.setPriority(parts[8].trim());
+
+                    // Restore assignment status
+                    String status = parts[9].trim();
+                    String teamId = parts[10].trim();
+                    if (!teamId.isEmpty()) {
+                        inc.assignTeam(teamId);
+                        if (status.equals("COMPLETED")) inc.markCompleted();
+                    }
+                    incidents.add(inc);
                 } catch (Exception e) {
-                    System.out.println("Skipping bad row: " + line);
+                    System.out.println("Skipping bad incident row: " + line);
                 }
             }
         } catch (IOException e) {
-            System.out.println("Error reading teams file: " + e.getMessage());
+            System.out.println("Error reading incidents: " + e.getMessage());
         }
-        return teams;
+        return incidents;
+    }
+
+    // Helper to remove quotes
+    private String unquote(String str) {
+        if (str == null) return "";
+        str = str.trim();
+        if (str.startsWith("\"") && str.endsWith("\"")) {
+            str = str.substring(1, str.length() - 1).replace("\"\"", "\"");
+        }
+        return str;
     }
 
     public void saveIncident(String filePath, RescueIncident inc) throws InvalidIncident {
@@ -82,5 +99,25 @@ public class FileManager {
     private String escapeCsv(String value) {
         if (value == null) return "\"\"";
         return "\"" + value.replace("\"", "\"\"") + "\"";
+    }
+    // SAVE ALL INCIDENTS 
+    public void saveAllIncidents(String filePath, List<RescueIncident> incidents) throws InvalidIncident {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
+            writer.write("incidentId,animalType,condition,location,numberOfAnimals,immediateDanger,specialRequirement,reporterContact,priority,status,assignedTeam");
+            writer.newLine();
+
+            for (RescueIncident inc : incidents) {
+                String row = String.join(",",
+                        inc.getIncidentId(), inc.getAnimal().getType(), escapeCsv(inc.getCondition()),
+                        escapeCsv(inc.getLocation()), String.valueOf(inc.getNumberOfAnimals()),
+                        String.valueOf(inc.isImmediateDanger()), escapeCsv(inc.getSpecialRequirement()),
+                        escapeCsv(inc.getReporterContact()), inc.getPriority(), inc.getStatus(), inc.getAssignedTeamId()
+                );
+                writer.write(row);
+                writer.newLine();
+            }
+        } catch (IOException e) {
+            throw new InvalidIncident("Could not update incidents file: " + e.getMessage());
+        }
     }
 }
