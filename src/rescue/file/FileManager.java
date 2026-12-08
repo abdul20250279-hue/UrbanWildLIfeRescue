@@ -27,8 +27,8 @@ public class FileManager {
                 try {
                     List<String> members = Arrays.asList(parts[1].split(";"));
                     List<String> animals = Arrays.asList(parts[2].split(";"));
-                    List<String> skills  = Arrays.asList(parts[3].split(";"));
-                    List<String> equip   = Arrays.asList(parts[4].split(";"));
+                    List<String> skills = Arrays.asList(parts[3].split(";"));
+                    List<String> equip = Arrays.asList(parts[4].split(";"));
 
                     RescueTeam team = new RescueTeam(
                             parts[0].trim(), members, animals, skills, equip,
@@ -47,18 +47,40 @@ public class FileManager {
     }
 
     public void saveIncident(String filePath, RescueIncident inc) throws InvalidIncident {
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath, true))) {
+        File file = new File(filePath);
+
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(file, true))) {
+            // If file is new, write the header first
+            if (file.length() == 0) {
+                writer.write("incidentId,animalType,condition,location,numberOfAnimals,immediateDanger,specialRequirement,reporterContact,priority,status,assignedTeam");
+                writer.newLine();
+            }
+
+            // Wrap strings in quotes to handle commas (e.g. "Main St, Colombo")
             String row = String.join(",",
-                    inc.getIncidentId(), inc.getAnimal().getType(), inc.getCondition(),
-                    inc.getLocation(), String.valueOf(inc.getNumberOfAnimals()),
-                    String.valueOf(inc.isImmediateDanger()), inc.getSpecialRequirement(),
-                    inc.getReporterContact(), inc.getPriority(), inc.getStatus(), inc.getAssignedTeamId()
+                    inc.getIncidentId(),
+                    inc.getAnimal().getType(),
+                    escapeCsv(inc.getCondition()),
+                    escapeCsv(inc.getLocation()),
+                    String.valueOf(inc.getNumberOfAnimals()),
+                    String.valueOf(inc.isImmediateDanger()),
+                    escapeCsv(inc.getSpecialRequirement()),
+                    escapeCsv(inc.getReporterContact()),
+                    inc.getPriority(),
+                    inc.getStatus(),
+                    inc.getAssignedTeamId()
             );
             writer.write(row);
             writer.newLine();
-            System.out.println("Incident saved to " + filePath);
+
         } catch (IOException e) {
             throw new InvalidIncident("Could not save incident: " + e.getMessage());
         }
+    }
+
+    // Helper to put quotes around strings and escape internal quotes
+    private String escapeCsv(String value) {
+        if (value == null) return "\"\"";
+        return "\"" + value.replace("\"", "\"\"") + "\"";
     }
 }
