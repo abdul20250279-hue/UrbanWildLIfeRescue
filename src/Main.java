@@ -17,7 +17,8 @@ public class Main {
             System.out.println("1. Report a new incident");
             System.out.println("2. View all incidents");
             System.out.println("3. Match & Assign a Team");
-            System.out.println("4. Exit");
+            System.out.println("4. Generate Rescue Report");
+            System.out.println("5. Exit");
             System.out.print("Choose an option: ");
 
             String choice = scanner.nextLine();
@@ -32,7 +33,10 @@ public class Main {
                 case "3":
                     matchAndAssignTeam(scanner,manager);
                     break;
-                case "4":
+                case "4;":
+                    manager.generateReport();
+                    break;
+                case "5":
                     running = false;
                     System.out.println("Goodbye!");
                     break;

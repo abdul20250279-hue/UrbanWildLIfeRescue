@@ -159,4 +159,45 @@ public class FileManager {
             throw new InvalidIncident("Could not update incidents file: " + e.getMessage());
         }
     }
+    // GENERATE REPORT
+    public void generateReport(String filePath, List<RescueIncident> incidents) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
+            writer.write("=== URBAN WILDLIFE RESCUE REPORT ===");
+            writer.newLine();
+            writer.write("Generated on: " + new java.util.Date());
+            writer.newLine();
+            writer.newLine();
+
+            int pendingCount = 0;
+            int completedCount = 0;
+
+            writer.write("--- PENDING INCIDENTS ---");
+            writer.newLine();
+            for (RescueIncident inc : incidents) {
+                if (inc.getStatus().equals(RescueIncident.PENDING)) {
+                    writer.write(inc.toString());
+                    writer.newLine();
+                    pendingCount++;
+                }
+            }
+
+            writer.newLine();
+            writer.write("--- COMPLETED INCIDENTS ---");
+            writer.newLine();
+            for (RescueIncident inc : incidents) {
+                if (inc.getStatus().equals(RescueIncident.COMPLETED)) {
+                    writer.write(inc.toString());
+                    writer.newLine();
+                    completedCount++;
+                }
+            }
+
+            writer.newLine();
+            writer.write("SUMMARY: " + pendingCount + " Pending, " + completedCount + " Completed.");
+            System.out.println("Report generated successfully at: " + filePath);
+
+        } catch (IOException e) {
+            System.out.println("Error generating report: " + e.getMessage());
+        }
+    }
 }

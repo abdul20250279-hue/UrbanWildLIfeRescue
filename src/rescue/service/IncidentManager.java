@@ -86,4 +86,7 @@ public class IncidentManager {
     public List<RescueTeam> getTeams() {
         return teams;
     }
+    public void generateReport() {
+        fileManager.generateReport("data/rescue_report.txt", incidents);
+    }
 }
