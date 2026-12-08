@@ -2,10 +2,11 @@ package rescue.service;
 
 import rescue.file.FileManager;
 import rescue.model.*;
-import rescue.Exception.InvalidIncident;
-import rescue.Exception.TeamAssignment;
+import rescue.exception.TeamAssignment;
+import rescue.exception.InvalidFile;
 import java.util.ArrayList;
 import java.util.List;
+
 
 public class IncidentManager {
 
@@ -41,7 +42,7 @@ public class IncidentManager {
 
     public RescueIncident reportIncident(Animal animal, String condition, String location,
                                          int count, boolean danger, String special, String reporter)
-            throws InvalidIncident {
+            throws InvalidFile {
         RescueIncident inc = new RescueIncident(animal, condition, location, count, danger, special, reporter);
         String priority = calculator.calculate(inc);
         inc.setPriority(priority);

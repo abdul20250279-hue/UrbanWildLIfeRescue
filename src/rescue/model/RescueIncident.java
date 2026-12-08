@@ -48,6 +48,17 @@ public class RescueIncident {
         if (numberOfAnimals < 1) {
             throw new IllegalArgumentException("Number of animals must be at least 1");
         }
+        //  VALIDATION: Check if condition is valid
+        String lowerCondition = condition.toLowerCase();
+        if (!lowerCondition.equals(INJURED) && !lowerCondition.equals(TRAPPED) &&
+                !lowerCondition.equals(DISPLACED) && !lowerCondition.equals(ABANDONED)) {
+            throw new IllegalArgumentException("Invalid condition. Must be injured, trapped, displaced, or abandoned.");
+        }
+
+        //  VALIDATION: Check reporter contact
+        if (reporterContact == null || reporterContact.length() < 5) {
+            throw new IllegalArgumentException("Reporter contact is required and must be at least 5 characters.");
+        }
 
         this.incidentId = "INC-" + UUID.randomUUID().toString().substring(0, 6);
 

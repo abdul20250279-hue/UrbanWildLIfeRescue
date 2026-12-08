@@ -1,7 +1,8 @@
 package rescue.file;
 
+import rescue.exception.InvalidFile;
 import rescue.model.*;
-import rescue.Exception.InvalidIncident;
+
 import java.io.*;
 import java.util.*;
 
@@ -102,7 +103,7 @@ public class FileManager {
         return str;
     }
 
-    public void saveIncident(String filePath, RescueIncident inc) throws InvalidIncident {
+    public void saveIncident(String filePath, RescueIncident inc) throws InvalidFile {
         File file = new File(filePath);
 
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(file, true))) {
@@ -130,7 +131,7 @@ public class FileManager {
             writer.newLine();
 
         } catch (IOException e) {
-            throw new InvalidIncident("Could not save incident: " + e.getMessage());
+            throw new InvalidFile("Could not save incident: " + e.getMessage());
         }
     }
 
@@ -140,7 +141,7 @@ public class FileManager {
         return "\"" + value.replace("\"", "\"\"") + "\"";
     }
     // SAVE ALL INCIDENTS
-    public void saveAllIncidents(String filePath, List<RescueIncident> incidents) throws InvalidIncident {
+    public void saveAllIncidents(String filePath, List<RescueIncident> incidents) throws InvalidFile {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
             writer.write("incidentId,animalType,condition,location,numberOfAnimals,immediateDanger,specialRequirement,reporterContact,priority,status,assignedTeam");
             writer.newLine();
@@ -156,7 +157,7 @@ public class FileManager {
                 writer.newLine();
             }
         } catch (IOException e) {
-            throw new InvalidIncident("Could not update incidents file: " + e.getMessage());
+            throw new InvalidFile("Could not update incidents file: " + e.getMessage());
         }
     }
     // GENERATE REPORT
