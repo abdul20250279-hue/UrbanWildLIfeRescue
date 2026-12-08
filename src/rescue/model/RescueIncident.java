@@ -29,6 +29,12 @@ public class RescueIncident {
     public RescueIncident(Animal animal, String condition, String location,
                           int numberOfAnimals, boolean immediateDanger,
                           String specialRequirement, String reporterContact) {
+        this("INC-" + UUID.randomUUID().toString().substring(0, 6),
+                animal, condition, location, numberOfAnimals, immediateDanger, specialRequirement, reporterContact);
+    }
+    public RescueIncident(String incidentId, Animal animal, String condition, String location,
+                          int numberOfAnimals, boolean immediateDanger,
+                          String specialRequirement, String reporterContact) {
 
         if (animal == null) {
             throw new IllegalArgumentException("Animal cannot be null");

@@ -26,6 +26,16 @@ public class IncidentManager {
     public void loadData(String teamFilePath,String incidentFilePath) {
         this.teams = fileManager.loadTeams(teamFilePath);
         this.incidents = fileManager.loadIncidents(incidentFilePath);
+        // Recalculate team workloads based on loaded incidents!
+        for (RescueIncident inc : incidents) {
+            if (inc.getStatus().equals(RescueIncident.ASSIGNED) && !inc.getAssignedTeamId().isEmpty()) {
+                for (RescueTeam team : teams) {
+                    if (team.getTeamId().equals(inc.getAssignedTeamId())) {
+                        team.addIncident();
+                    }
+                }
+            }
+        }
         System.out.println("Loaded " + teams.size() + " teams and " + incidents.size() + " incidents.");
     }
 

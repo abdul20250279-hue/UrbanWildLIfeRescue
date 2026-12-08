@@ -67,7 +67,7 @@ public class FileManager {
                             animalType.equals("MAMMAL") ? new Mammal() : new Reptile();
 
                     RescueIncident inc = new RescueIncident(
-                            animal, unquote(parts[2]), unquote(parts[3]),
+                            parts[0].trim(),animal, unquote(parts[2]), unquote(parts[3]),
                             Integer.parseInt(parts[4].trim()), Boolean.parseBoolean(parts[5].trim()),
                             unquote(parts[6]), unquote(parts[7])
                     );
