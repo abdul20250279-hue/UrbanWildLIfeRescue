@@ -175,6 +175,16 @@ public class FileManager {
             int pendingCount = 0;
             int completedCount = 0;
 
+            writer.write("--- PENDING INCIDENTS ---");
+            writer.newLine();
+            for (RescueIncident inc : incidents) {
+                if (inc.getStatus().equals(RescueIncident.PENDING)) {
+                    writer.write(inc.toString());
+                    writer.newLine();
+                    pendingCount++;
+                }
+            }
+
             writer.write("--- ASSIGNED INCIDENTS ---");
             writer.newLine();
             for (RescueIncident inc : incidents) {
