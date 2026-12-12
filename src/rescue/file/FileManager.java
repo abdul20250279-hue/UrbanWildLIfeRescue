@@ -12,6 +12,7 @@ public class FileManager {
     public List<RescueTeam> loadTeams(String filePath) {
         List<RescueTeam> teams = new ArrayList<>();
         File file = new File(filePath);
+        Set<String> seenIds = new HashSet<>();
 
         if (!file.exists()) {
             System.out.println("Warning: " + filePath + " not found.");
@@ -31,12 +32,18 @@ public class FileManager {
                     List<String> animals = Arrays.asList(parts[2].split(";"));
                     List<String> skills  = Arrays.asList(parts[3].split(";"));
                     List<String> equip   = Arrays.asList(parts[4].split(";"));
+                    String teamId = parts[0].trim();
+                    if (seenIds.contains(teamId)) {
+                        System.out.println("Skipping duplicate team ID: " + teamId);
+                        continue;
+                    }
 
                     RescueTeam team = new RescueTeam(
                             parts[0].trim(), members, animals, skills, equip,
                             parts[5].trim(), Integer.parseInt(parts[6].trim())
                     );
                     teams.add(team);
+                    seenIds.add(teamId);
                 } catch (Exception e) {
                     System.out.println("Skipping bad team row: " + line);
                 }
@@ -52,6 +59,7 @@ public class FileManager {
         List<RescueIncident> incidents = new ArrayList<>();
         File file = new File(filePath);
         if (!file.exists()) return incidents;
+        Set<String> seenIds = new HashSet<>();
 
         try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
             String line = reader.readLine(); // Skip header
@@ -70,9 +78,20 @@ public class FileManager {
                     else if (animalType.equals("REPTILE")) animal = new Reptile();
                     else throw new IllegalArgumentException("Unknown animal type");
 
+                    String incidentId = parts[0].trim();
+                    if (seenIds.contains(incidentId)) {
+                        throw new IllegalArgumentException("Duplicate incident ID");
+                    }
+
+                    String dangerStr = parts[5].trim().toLowerCase();
+                    if (!dangerStr.equals("true") && !dangerStr.equals("false")) {
+                        throw new IllegalArgumentException("Invalid boolean value");
+                    }
+                    boolean danger = Boolean.parseBoolean(dangerStr);
+
                     RescueIncident inc = new RescueIncident(
-                            parts[0].trim(),animal, unquote(parts[2]), unquote(parts[3]),
-                            Integer.parseInt(parts[4].trim()), Boolean.parseBoolean(parts[5].trim()),
+                            incidentId, animal, unquote(parts[2]), unquote(parts[3]),
+                            Integer.parseInt(parts[4].trim()), danger,
                             unquote(parts[6]), unquote(parts[7])
                     );
 
@@ -86,8 +105,14 @@ public class FileManager {
                         if (status.equals("COMPLETED")) inc.markCompleted();
                     }
                     incidents.add(inc);
+                    seenIds.add(incidentId);
                 } catch (Exception e) {
                     System.out.println("Skipping bad incident row: " + line);
+                    try (BufferedWriter writer = new BufferedWriter(new FileWriter("data/rejected_rows.txt", true))) {
+                        writer.write(line);
+                        writer.newLine();
+                    } catch (IOException ex) {
+                    }
                 }
             }
         } catch (IOException e) {
@@ -184,7 +209,6 @@ public class FileManager {
                     pendingCount++;
                 }
             }
-
             writer.write("--- ASSIGNED INCIDENTS ---");
             writer.newLine();
             for (RescueIncident inc : incidents) {
@@ -205,8 +229,11 @@ public class FileManager {
                 }
             }
 
-            writer.newLine();
-            writer.write("SUMMARY: " + pendingCount + " Pending, " + completedCount + " Completed.");
+            int assignedCount = 0;
+            for (RescueIncident inc : incidents) {
+                if (inc.getStatus().equals(RescueIncident.ASSIGNED)) assignedCount++;
+            }
+            writer.write("SUMMARY: " + pendingCount + " Pending, " + assignedCount + " Assigned, " + completedCount + " Completed.");
             System.out.println("Report generated successfully at: " + filePath);
 
         } catch (IOException e) {

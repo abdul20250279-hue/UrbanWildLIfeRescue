@@ -1,3 +1,4 @@
+import rescue.exception.InvalidIncidentException;
 import rescue.model.*;
 import rescue.service.IncidentManager;
 import java.util.List;
@@ -6,6 +7,7 @@ import java.util.Scanner;
 public class Main {
 
     public static void main(String[] args) {
+        new java.io.File("data").mkdirs();
         IncidentManager manager = new IncidentManager();
         manager.loadData("data/team.csv","data/incidents.csv");
 
@@ -23,7 +25,7 @@ public class Main {
             System.out.println("7. Exit");
             System.out.print("Choose an option: ");
 
-            String choice = scanner.nextLine();
+            String choice = scanner.nextLine().trim();
 
             switch (choice) {
                 case "1":
@@ -40,7 +42,11 @@ public class Main {
                     break;
 
                 case "5":
-                    manager.generateReport();
+                    try {
+                        manager.generateReport();
+                    } catch (Exception e) {
+                        System.out.println("Error generating report: " + e.getMessage());
+                    }
                     break;
                 case"6":
                     runConcurrentBatch(manager);
@@ -61,32 +67,38 @@ public class Main {
     private static void reportIncident(Scanner scanner, IncidentManager manager) {
         try {
             System.out.print("Animal type (BIRD/MAMMAL/REPTILE): ");
-            String type = scanner.nextLine().toUpperCase();
+            String type = scanner.nextLine().trim().toUpperCase();
             Animal animal;
             if (type.equals("BIRD")) animal = new Bird();
             else if (type.equals("MAMMAL")) animal = new Mammal();
             else if (type.equals("REPTILE")) animal = new Reptile();
             else {
-                throw new IllegalArgumentException("Invalid animal type."+ type);
+                throw new InvalidIncidentException("Invalid animal type."+ type);
             }
 
             System.out.print("Condition (injured/trapped/displaced/abandoned): ");
-            String condition = scanner.nextLine();
+            String condition = scanner.nextLine().trim();
 
             System.out.print("Location: ");
-            String location = scanner.nextLine();
+            String location = scanner.nextLine().trim();
 
             System.out.print("Number of animals: ");
-            int count = Integer.parseInt(scanner.nextLine());
+            int count = Integer.parseInt(scanner.nextLine().trim());
 
-            System.out.print("Immediate danger? (y/n): ");
-            boolean danger = scanner.nextLine().equalsIgnoreCase("y");
+            boolean danger;
+            while (true) {
+                System.out.print("Immediate danger? (y/n): ");
+                String a = scanner.nextLine().trim();
+                if (a.equalsIgnoreCase("y")) { danger = true; break; }
+                if (a.equalsIgnoreCase("n")) { danger = false; break; }
+                System.out.println("Please enter y or n.");
+            }
 
             System.out.print("Special requirement (e.g., ladder, or press Enter to skip): ");
-            String special = scanner.nextLine();
+            String special = scanner.nextLine().trim();
 
             System.out.print("Reporter contact: ");
-            String reporter = scanner.nextLine();
+            String reporter = scanner.nextLine().trim();
 
             RescueIncident inc = manager.reportIncident(animal, condition, location, count, danger, special, reporter);
 
@@ -123,7 +135,7 @@ public class Main {
         // 1. Find the highest priority PENDING incident
         RescueIncident highestPriorityInc = null;
         for (RescueIncident inc : incidents) {
-            if (inc.getStatus().equals(RescueIncident.PENDING)) {
+            if (inc.getStatus().equals(RescueIncident.PENDING) && !manager.findTeamsFor(inc).isEmpty()) {
                 if (highestPriorityInc == null || isHigherPriority(inc, highestPriorityInc)) {
                     highestPriorityInc = inc;
                 }
@@ -131,7 +143,7 @@ public class Main {
         }
 
         if (highestPriorityInc == null) {
-            System.out.println("No PENDING incidents available to assign.");
+            System.out.println("No PENDING incident has a suitable team.");
             return;
         }
 
@@ -151,7 +163,7 @@ public class Main {
             // 2. Let the coordinator choose!
             System.out.print("Select a team to assign (1-" + teams.size() + "): ");
             try {
-                int choice = Integer.parseInt(scanner.nextLine());
+                int choice = Integer.parseInt(scanner.nextLine().trim());
                 if (choice >= 1 && choice <= teams.size()) {
                     RescueTeam chosenTeam = teams.get(choice - 1);
                     manager.assignTeam(highestPriorityInc, chosenTeam);
@@ -178,7 +190,7 @@ public class Main {
     }
     private static void completeIncident(Scanner scanner, IncidentManager manager) {
         System.out.print("Enter Incident ID to mark as completed: ");
-        String id = scanner.nextLine();
+        String id = scanner.nextLine().trim();
         try {
             manager.completeIncident(id);
         } catch (Exception e) {

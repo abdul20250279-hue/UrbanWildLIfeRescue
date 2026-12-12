@@ -4,14 +4,18 @@ import java.util.UUID;
 
 public class RescueIncident {
 
-    public static final String INJURED   = "injured";
-    public static final String TRAPPED   = "trapped";
+    public static final String INJURED = "injured";
+    public static final String TRAPPED = "trapped";
     public static final String DISPLACED = "displaced";
     public static final String ABANDONED = "abandoned";
 
-    public static final String PENDING   = "PENDING";
-    public static final String ASSIGNED  = "ASSIGNED";
+    public static final String PENDING = "PENDING";
+    public static final String ASSIGNED = "ASSIGNED";
     public static final String COMPLETED = "COMPLETED";
+    public static final String CRITICAL = "CRITICAL";
+    public static final String HIGH = "HIGH";
+    public static final String MEDIUM = "MEDIUM";
+    public static final String LOW = "LOW";
 
     private final String incidentId;
     private final Animal animal;
@@ -32,6 +36,7 @@ public class RescueIncident {
         this("INC-" + UUID.randomUUID().toString().substring(0, 6),
                 animal, condition, location, numberOfAnimals, immediateDanger, specialRequirement, reporterContact);
     }
+
     public RescueIncident(String incidentId, Animal animal, String condition, String location,
                           int numberOfAnimals, boolean immediateDanger,
                           String specialRequirement, String reporterContact) {
@@ -56,38 +61,74 @@ public class RescueIncident {
         }
 
         //  VALIDATION: Check reporter contact
-        if (reporterContact == null || reporterContact.length() < 5) {
+        if (reporterContact == null || !reporterContact.matches("[0-9+\\-]{5,}")) {
             throw new IllegalArgumentException("Reporter contact is required and must be at least 5 characters.");
         }
 
         this.incidentId = incidentId;
 
-        this.animal             = animal;
-        this.condition          = condition.toLowerCase();
-        this.location           = location;
-        this.numberOfAnimals    = numberOfAnimals;
-        this.immediateDanger    = immediateDanger;
+        this.animal = animal;
+        this.condition = condition.toLowerCase();
+        this.location = location;
+        this.numberOfAnimals = numberOfAnimals;
+        this.immediateDanger = immediateDanger;
         this.specialRequirement = (specialRequirement == null) ? "" : specialRequirement;
-        this.reporterContact    = reporterContact;
+        this.reporterContact = reporterContact;
 
-        this.priority       = "LOW";
-        this.status         = PENDING;
+        this.priority = "LOW";
+        this.status = PENDING;
         this.assignedTeamId = "";
     }
 
-    public String getIncidentId()         { return incidentId; }
-    public Animal getAnimal()             { return animal; }
-    public String getCondition()          { return condition; }
-    public String getLocation()           { return location; }
-    public int getNumberOfAnimals()       { return numberOfAnimals; }
-    public boolean isImmediateDanger()    { return immediateDanger; }
-    public String getSpecialRequirement() { return specialRequirement; }
-    public String getReporterContact()    { return reporterContact; }
-    public String getPriority()           { return priority; }
-    public String getStatus()             { return status; }
-    public String getAssignedTeamId()     { return assignedTeamId; }
+    public String getIncidentId() {
+        return incidentId;
+    }
+
+    public Animal getAnimal() {
+        return animal;
+    }
+
+    public String getCondition() {
+        return condition;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public int getNumberOfAnimals() {
+        return numberOfAnimals;
+    }
+
+    public boolean isImmediateDanger() {
+        return immediateDanger;
+    }
+
+    public String getSpecialRequirement() {
+        return specialRequirement;
+    }
+
+    public String getReporterContact() {
+        return reporterContact;
+    }
+
+    public String getPriority() {
+        return priority;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public String getAssignedTeamId() {
+        return assignedTeamId;
+    }
 
     public void setPriority(String priority) {
+        if (!CRITICAL.equals(priority) && !HIGH.equals(priority) &&
+                !MEDIUM.equals(priority) && !LOW.equals(priority)) {
+            throw new IllegalArgumentException("Invalid priority value: " + priority);
+        }
         this.priority = priority;
     }
 

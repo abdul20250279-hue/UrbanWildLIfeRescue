@@ -28,6 +28,16 @@ public class RescueTeam {
         if (maxIncidents < 1) {
             throw new IllegalArgumentException("Max incidents must be at least 1");
         }
+        if (members == null || animalTypes == null || skills == null || equipment == null) {
+            throw new IllegalArgumentException("Team lists cannot be null");
+        }
+
+        // NEW: Status validation
+        if (status == null) throw new IllegalArgumentException("Status cannot be null");
+        String upperStatus = status.toUpperCase();
+        if (!upperStatus.equals(AVAILABLE) && !upperStatus.equals(ASSIGNED) && !upperStatus.equals(UNAVAILABLE)) {
+            throw new IllegalArgumentException("Invalid team status: " + status);
+        }
 
         this.teamId       = teamId;
         this.members      = new ArrayList<>(members);

@@ -17,12 +17,19 @@ public class IncidentManager {
     private TeamMatcher matcher;
     private FileManager fileManager;
 
+    private final String incidentFilePath;
+
     public IncidentManager() {
+        this("data/incidents.csv");
+    }
+
+    public IncidentManager(String incidentFilePath) {
         this.incidents = new ArrayList<>();
         this.teams = new ArrayList<>();
         this.calculator = new PriorityCalculator();
         this.matcher = new TeamMatcher();
         this.fileManager = new FileManager();
+        this.incidentFilePath = incidentFilePath;
     }
 
     public void loadData(String teamFilePath,String incidentFilePath) {
@@ -51,14 +58,19 @@ public class IncidentManager {
             // Convert built-in exception to custom exception
             throw new InvalidIncidentException(e.getMessage());
         }
+        for (RescueIncident existing : incidents) {
+            if (existing.getIncidentId().equals(inc.getIncidentId())) {
+                throw new InvalidIncidentException("Duplicate incident ID generated");
+            }
+        }
 
         inc.setPriority(calculator.calculate(inc));
-        fileManager.saveIncident("data/incidents.csv", inc); // Save first
+        fileManager.saveIncident(this.incidentFilePath, inc); // Save first
         incidents.add(inc);                                   // Then add
         return inc;
     }
 
-    public void assignTeam(RescueIncident incident, RescueTeam team) throws TeamAssignmentException {
+    public void assignTeam(RescueIncident incident, RescueTeam team) throws TeamAssignmentException,InvalidFileException{
         if (!team.hasCapacity()) {
             throw new TeamAssignmentException("Team " + team.getTeamId() + " is not available.");
         }
@@ -75,11 +87,7 @@ public class IncidentManager {
         incident.assignTeam(team.getTeamId());
         team.addIncident();
         // Save the updated list to the file!
-        try {
-            fileManager.saveAllIncidents("data/incidents.csv", incidents);
-        } catch (Exception e) {
-            System.out.println("Warning: Could not save assignment to file.");
-        }
+        fileManager.saveAllIncidents(this.incidentFilePath, incidents);
 
         System.out.println("Successfully assigned " + team.getTeamId() + " to " + incident.getIncidentId());
     }
@@ -95,7 +103,7 @@ public class IncidentManager {
     public List<RescueTeam> getTeams() {
         return teams;
     }
-    public void generateReport() {
+    public void generateReport()throws InvalidFileException {
         fileManager.generateReport("data/rescue_report.txt", incidents);
     }
     public void completeIncident(String incidentId) throws InvalidIncidentException, InvalidFileException {
@@ -113,7 +121,7 @@ public class IncidentManager {
                 }
 
                 inc.markCompleted();
-                fileManager.saveAllIncidents("data/incidents.csv", incidents);
+                fileManager.saveAllIncidents(this.incidentFilePath, incidents);
                 System.out.println("Incident " + incidentId + " marked as COMPLETED. Team freed.");
                 return;
             }
@@ -123,6 +131,6 @@ public class IncidentManager {
     public void processPrioritiesConcurrently() throws InvalidFileException {
         ConcurrentProcessor processor = new ConcurrentProcessor();
         processor.processBatch(incidents);
-        fileManager.saveAllIncidents("data/incidents.csv", incidents);
+        fileManager.saveAllIncidents(this.incidentFilePath, incidents);
     }
 }

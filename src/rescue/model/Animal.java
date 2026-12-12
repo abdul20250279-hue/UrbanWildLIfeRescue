@@ -4,7 +4,7 @@ public abstract class Animal {
 
     private final String type;
 
-    public Animal(String type) {
+    protected Animal(String type) {
         if (type == null || type.isBlank()) {
             throw new IllegalArgumentException("Animal type cannot be empty");
         }
