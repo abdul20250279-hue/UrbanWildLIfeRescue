@@ -7,9 +7,11 @@ import rescue.exception.TeamAssignmentException;
 import rescue.exception.InvalidFileException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Logger;
 
 
 public class IncidentManager {
+    private static final Logger LOGGER = Logger.getLogger(IncidentManager.class.getName());
 
     private List<RescueIncident> incidents;
     private List<RescueTeam> teams;
@@ -45,7 +47,9 @@ public class IncidentManager {
                 }
             }
         }
+        LOGGER.info("Loaded " + teams.size() + " teams and " + incidents.size() + " incidents.");
         System.out.println("Loaded " + teams.size() + " teams and " + incidents.size() + " incidents.");
+
     }
 
     public RescueIncident reportIncident(Animal animal, String condition, String location,
@@ -66,7 +70,8 @@ public class IncidentManager {
 
         inc.setPriority(calculator.calculate(inc));
         fileManager.saveIncident(this.incidentFilePath, inc); // Save first
-        incidents.add(inc);                                   // Then add
+        incidents.add(inc);
+        LOGGER.info("Incident reported: " + inc.getIncidentId() + " priority " + inc.getPriority());// Then add
         return inc;
     }
 
@@ -89,6 +94,7 @@ public class IncidentManager {
         // Save the updated list to the file!
         fileManager.saveAllIncidents(this.incidentFilePath, incidents);
 
+        LOGGER.info("Successfully assigned " + team.getTeamId() + " to " + incident.getIncidentId());
         System.out.println("Successfully assigned " + team.getTeamId() + " to " + incident.getIncidentId());
     }
 
@@ -122,7 +128,9 @@ public class IncidentManager {
 
                 inc.markCompleted();
                 fileManager.saveAllIncidents(this.incidentFilePath, incidents);
+                LOGGER.info("Incident " + incidentId + " marked as COMPLETED. Team freed.");
                 System.out.println("Incident " + incidentId + " marked as COMPLETED. Team freed.");
+
                 return;
             }
         }
@@ -132,5 +140,6 @@ public class IncidentManager {
         ConcurrentProcessor processor = new ConcurrentProcessor();
         processor.processBatch(incidents);
         fileManager.saveAllIncidents(this.incidentFilePath, incidents);
+        LOGGER.info("Concurrent priority recalculation finished for " + incidents.size() + " incidents");
     }
 }

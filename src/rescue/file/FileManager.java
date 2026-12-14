@@ -100,6 +100,17 @@ public class FileManager {
                     // Restore assignment status
                     String status = parts[9].trim();
                     String teamId = parts[10].trim();
+
+// Validate status
+                    if (!status.equals("PENDING") && !status.equals("ASSIGNED") && !status.equals("COMPLETED")) {
+                        throw new IllegalArgumentException("Invalid status: " + status);
+                    }
+
+// Completed/Assigned must have a team
+                    if ((status.equals("ASSIGNED") || status.equals("COMPLETED")) && teamId.isEmpty()) {
+                        throw new IllegalArgumentException("Assigned/Completed incident missing team ID");
+                    }
+
                     if (!teamId.isEmpty()) {
                         inc.assignTeam(teamId);
                         if (status.equals("COMPLETED")) inc.markCompleted();
